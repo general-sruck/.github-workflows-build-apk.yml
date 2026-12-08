@@ -1,0 +1,45 @@
+
+name: Build Learn N Style 501 BZ APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Learn_N_Style_501_BZ_Android_Project_v2_21.zip'
+      - '.github/workflows/build-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract Android project
+        run: unzip -q Learn_N_Style_501_BZ_Android_Project_v2_21.zip
+
+      - name: Build APK
+        working-directory: Learn_N_Style_501_BZ_Android_Project
+        run: gradle --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Learn-N-Style-501-BZ-APK
+          path: Learn_N_Style_501_BZ_Android_Project/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
